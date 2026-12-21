@@ -94,7 +94,7 @@
   font-weight: 660;
 }
 
-.client-catalogue details > p {
+.client-catalogue details > .details-body > p {
   padding-block: .35rem 1rem;
 }
 
@@ -117,7 +117,7 @@ main[data-client-site] .hero-copy p { text-wrap: pretty; }
 [data-client-site] .sample-price { grid-column: 2; margin-block: calc(12px - clamp(24px, 7vw, 130px)) 0; }
 [data-client-site] .extra-samples { margin-block: -.6rem 1rem; border-block: 1px solid #625e54; }
 [data-client-site] .extra-samples summary { display: flex; justify-content: space-between; align-items: center; padding: 1rem 0; cursor: pointer; font-weight: 640; }
-[data-client-site] :is(.extra-samples,.client-catalogue) details[open] .plus::after, [data-client-site] .extra-samples[open] .plus::after { transform: rotate(90deg); }
+[data-client-site] .client-catalogue details[open]:not([data-closing]) .plus::after, [data-client-site] .extra-samples[open]:not([data-closing]) .plus::after { transform: rotate(90deg); }
 [data-client-site] .extra-samples .material-grid { display: flex; flex-wrap: wrap; }
 [data-client-site] .extra-samples figure { flex: 1 1 28%; min-width: 0; }
 [data-client-site] .material-grid figure, [data-client-site] .price-layout > *, [data-client-site] .review-grid { min-width: 0; }

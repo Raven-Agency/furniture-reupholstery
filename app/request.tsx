@@ -1,5 +1,6 @@
 "use client";
 
+import { ArrowGlyph } from "./arrow-glyph";
 import { useEffect, useRef, useState } from "react";
 import type { ChangeEvent, FormEvent } from "react";
 import type { ClientContact } from "./client-profile";
@@ -157,7 +158,7 @@ export function RequestForm({ profile }: { profile: RequestProfile }) {
   })() : whatsAppBase;
 
   return <>
-    <form className="request-form" ref={form} onSubmit={prepareRequest} noValidate data-layer-id="form" data-scrub="counter-up">
+    <form className="request-form" ref={form} onSubmit={prepareRequest} noValidate data-layer-id="form">
       <div className="field-pair">
         <div className="field"><label htmlFor="request-intent">Что нужно</label><select id="request-intent" value={intent} onChange={event => setIntent(event.target.value)}>{intents.map(value => <option key={value}>{value}</option>)}</select></div>
         <div className="field"><label htmlFor="request-item">{!demoNote && furniture.length > 1 ? "Изделие или вид работ" : "Какая мебель"}</label><select id="request-item" value={item} onChange={event => setItem(event.target.value)} required={itemRequired} aria-invalid={itemInvalid || undefined} aria-describedby={itemInvalid ? "item-error" : undefined}><option value="">{itemRequired ? "Выберите изделие" : "По желанию"}</option>{furniture.map(value => <option key={value}>{value}</option>)}</select>{itemInvalid && <p className="error" id="item-error">Выберите изделие.</p>}</div>
@@ -178,7 +179,7 @@ export function RequestForm({ profile }: { profile: RequestProfile }) {
           document.getElementById("request-photos")?.focus();
         }} aria-label={`Убрать ${file.name}`}>×</button></li>)}</ul>}
       </div>
-      <button className="action" ref={submitButton} type="submit">Подготовить заявку <span className="arrow" aria-hidden="true">↗</span></button>
+      <button className="action" ref={submitButton} type="submit">Подготовить заявку <span className="arrow" aria-hidden="true"><ArrowGlyph /></span></button>
       <p className="form-note">Текст и фотографии остаются в браузере до вашего действия.</p>
     </form>
     <dialog className="contact" ref={dialog} onClose={() => submitButton.current?.focus()} id="contact" data-section-id="contact" aria-labelledby="contact-title">
@@ -196,7 +197,7 @@ export function RequestForm({ profile }: { profile: RequestProfile }) {
         <nav aria-label="Способы связи">
           {contact.methods.map(channel => {
             const external = /^https?:/.test(channel.href);
-            return <a key={channel.href} href={channel.href === whatsAppBase ? whatsapp : channel.href} target={external ? "_blank" : undefined} rel={external ? "noreferrer" : undefined}>{channel.label}{external ? " ↗" : ""}</a>;
+            return <a key={channel.href} href={channel.href === whatsAppBase ? whatsapp : channel.href} target={external ? "_blank" : undefined} rel={external ? "noreferrer" : undefined}>{channel.label}{external && <> <ArrowGlyph /></>}</a>;
           })}
         </nav>
       </div>

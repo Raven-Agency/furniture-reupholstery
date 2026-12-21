@@ -1,3 +1,4 @@
+import { ArrowGlyph } from "./arrow-glyph";
 import Image, { getImageProps } from "next/image";
 import type { CSSProperties, ReactNode } from "react";
 import * as reference from "./content";
@@ -48,9 +49,6 @@ const enableStartup = `(() => {
   if (location.hash && location.hash !== "#top" && location.hash !== "#hero") return;
   const root = document.documentElement;
   root.dataset.startup = "loading";
-  if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    root.dataset.motion = "armed";
-  }
   const release = () => {
     if (root.dataset.startup !== "loading") return;
     root.dataset.startup = "fallback_ready";
@@ -58,10 +56,13 @@ const enableStartup = `(() => {
     performance.mark("forma:hero-revealed");
     document.dispatchEvent(new Event("forma:startup"));
   };
-  window.setTimeout(release, 8500);
-  window.addEventListener("keydown", event => {
-    if (event.key === "Escape") release();
-  });
+  const fallback = window.setTimeout(release, 8500);
+  const escape = event => { if (event.key === "Escape") release(); };
+  window.addEventListener("keydown", escape);
+  document.addEventListener("forma:startup", () => {
+    window.clearTimeout(fallback);
+    window.removeEventListener("keydown", escape);
+  }, { once: true });
 })();`;
 
 function Scene({ id, style = "", pin = false, children }: { id: string; style?: string; pin?: boolean; children: ReactNode }) {
@@ -78,7 +79,7 @@ function requestLink(intent = "Оценка по фото", item = "") {
 }
 
 function Action({ children, intent, item, variant = "" }: { children: ReactNode; intent?: string; item?: string; variant?: string }) {
-  return <a className={`action ${variant}`} href={requestLink(intent, item)}>{children}<span className="arrow" aria-hidden="true">↗</span></a>;
+  return <a className={`action ${variant}`} href={requestLink(intent, item)}>{children}<span className="arrow" aria-hidden="true"><ArrowGlyph /></span></a>;
 }
 
 export function UpholsterySite({ profile }: { profile?: ClientProfile }) {
@@ -130,7 +131,7 @@ export function UpholsterySite({ profile }: { profile?: ClientProfile }) {
           </>}
         </a>
         <nav className="desktop-nav" aria-label="Основное меню">{navigation.map(([label, url]) => <a key={url} href={url}>{label}</a>)}</nav>
-        <a className="header-request" href="#request">{requestLabel} <span aria-hidden="true">↗</span></a>
+        <a className="header-request" href="#request">{requestLabel} <span aria-hidden="true"><ArrowGlyph /></span></a>
         <MobileMenu links={navigation} requestLabel={requestLabel} />
       </div>
     </header>
@@ -213,38 +214,39 @@ export function UpholsterySite({ profile }: { profile?: ClientProfile }) {
       </Scene>
       </div>
       </div>
-      {profile && (profile.expanded || profile.prices.length > 5) && <section id="catalogue" className="section client-catalogue" aria-labelledby="catalogue-title">
+      {profile && (profile.expanded || profile.prices.length > 5) && <section id="catalogue" data-section-id="catalogue" className="section client-catalogue" aria-labelledby="catalogue-title">
         <div className="wrap">
           <h2 id="catalogue-title">Каталог работ</h2>
           <details>
             <summary>{profile.prices.length > 5 ? "Все услуги и цены" : "Все услуги"}<span className="plus" aria-hidden="true" /></summary>
-            <p>{profile.serviceList}</p>
+            <div className="details-body"><p>{profile.serviceList}</p>
             {profile.prices.length > 5 && <dl className="price-list">
-              {profile.prices.slice(5).map(row => <div key={row.id} className="price-row" data-record={row.id}><dt><a href={requestLink(actionIntent, row.item)}>{row.title}</a></dt><dd>{row.amount}</dd></div>)}
+              {profile.prices.slice(5).map(row => <div key={row.id} className="price-row" data-record={row.id} data-sample={row.fixture || undefined}><dt><a href={requestLink(row.fixture ? "Консультация" : actionIntent, row.item)}>{row.title}{row.fixture ? " *" : ""}</a></dt><dd>{row.amount}</dd></div>)}
             </dl>}
+            {profile.prices.slice(5).some(row => row.fixture) && <p className="client-note">* Пример стоимости, не прайс компании. В заявку эти суммы не попадают.</p>}</div>
           </details>
         </div>
       </section>}
       <Scene id="materials" style="dark materials section">
-        <div className="section-lead" data-layer-id="heading" data-scrub="lead"><h2 id="materials-title">{profile && ["660", "667"].includes(profile.id) ? "Отделка и обивка" : "Выберите обивку"}</h2><p>{profile ? (["660","667"].includes(profile.id) ? "Примеры для мягких частей. Обсудите возможность замены обивки до начала реставрации." : "Сравните фактуры. Наличие и состав материалов уточните при обращении.") : "Для дивана в гостиной, любимого кресла или стульев, которыми пользуются весь день."}</p></div>
+        <div className="section-lead" data-layer-id="heading"><h2 id="materials-title">{profile && ["660", "667"].includes(profile.id) ? "Отделка и обивка" : "Выберите обивку"}</h2><p>{profile ? (["660","667"].includes(profile.id) ? "Примеры для мягких частей. Обсудите возможность замены обивки до начала реставрации." : "Сравните фактуры. Наличие и состав материалов уточните при обращении.") : "Для дивана в гостиной, любимого кресла или стульев, которыми пользуются весь день."}</p></div>
         <div className="material-grid" data-layer-id="swatches">
-          {materials.slice(0, 3).map((material, index) => <figure data-object-id={material.image} key={material.id} data-record={profile ? material.id : undefined} data-sample={material.fixture || undefined} data-scrub="card" data-scrub-index={index}><div className="material-photo"><Picture name={material.image} alt={material.title} /></div><figcaption><h3>{material.title}{material.fixture ? " *" : ""}</h3><p>{material.detail}</p></figcaption></figure>)}
+          {materials.slice(0, 3).map(material => <figure data-object-id={material.image} key={material.id} data-record={profile ? material.id : undefined} data-sample={material.fixture || undefined}><div className="material-photo"><Picture name={material.image} alt={material.title} /></div><figcaption><h3>{material.title}{material.fixture ? " *" : ""}</h3><p>{material.detail}</p></figcaption></figure>)}
         </div>
         {materials.length > 3 && <details className="extra-samples">
           <summary>Ещё материалы<span className="plus" aria-hidden="true" /></summary>
-          <div className="material-grid">{materials.slice(3).map(m => <figure key={m.id} data-record={m.id} data-sample={m.fixture || undefined}>
+          <div className="details-body"><div className="material-grid">{materials.slice(3).map(m => <figure key={m.id} data-record={m.id} data-sample={m.fixture || undefined}>
             <div className="material-photo"><Picture name={m.image} alt={m.title} /></div>
             <figcaption><h3>{m.title}{m.fixture ? " *" : ""}</h3><p>{m.detail}</p></figcaption>
-          </figure>)}</div>
+          </figure>)}</div></div>
         </details>}
         {materials.some(m => m.fixture) && <p className="client-note">* Пример фактуры, не подтверждение наличия.</p>}
         <Action intent={chooseMaterial ? "Подбор обивки" : "Консультация"} variant="light">{chooseMaterial ? "Попросить подобрать материал" : "Уточнить материалы"}</Action>
       </Scene>
       <Scene id="benefits" style="benefits section">
         <div className="benefit-layout">
-          <h2 id="benefits-title" data-layer-id="heading" data-scrub="counter-down">Когда стоит восстановить мебель</h2>
+          <h2 id="benefits-title" data-layer-id="heading">Когда стоит восстановить мебель</h2>
           <div data-layer-id="situations">
-            <ul className="benefit-list" data-scrub="line">
+            <ul className="benefit-list">
               <li><h3>Обивка износилась</h3><p>Потёртости, пятна и повреждения меняют вид мебели. Новый материал подбирают под ваш интерьер и привычки дома.</p></li>
               <li><h3>Сидеть стало неудобно</h3><p>Просевший наполнитель, скрип и люфт можно устранить при ремонте внутренних деталей.</p></li>
               <li><h3>Каркас хорошо сохранился</h3><p>Качественную мебель стоит оценить перед заменой. Восстановление позволяет сохранить подходящие габариты, посадку и форму.</p></li>
@@ -257,19 +259,19 @@ export function UpholsterySite({ profile }: { profile?: ClientProfile }) {
         <div className="business-layout">
           <figure data-layer-id="restaurant-scene">
             <div className="business-photo" role="img" aria-label="Мягкие ресторанные стулья на деревянных каркасах">
-              {["rear", "middle", "front"].map(position => <div className={`business-unit ${position}`} data-object-id={`restaurant-chair-${position}`} key={position} data-scrub={`b2b-${position}`}>
+              {["rear", "middle", "front"].map(position => <div className={`business-unit ${position}`} data-object-id={`restaurant-chair-${position}`} key={position}>
                 <div className="business-shadow" data-layer-id="contact-shadow" aria-hidden="true" />
                 <div className="business-chair" data-layer-id="chair"><Picture name={`b2b-${position}`} sizes="(max-width: 700px) 28vw, 21vw" /></div>
               </div>)}
             </div>
             <figcaption>Иллюстрация</figcaption>
           </figure>
-          <div data-layer-id="business-copy" data-scrub="counter-up"><h2 id="b2b-title">{profile?.businessTitle ?? "Мягкая мебель для бизнеса"}</h2><p>{profile?.businessCopy ?? "Восстановление мебели ресторанов, гостиниц и офисов. Для предварительного расчёта укажите количество изделий и пришлите фотографии."}</p><Action intent={profile ? (profile.business ? "Заказ для организации" : "Консультация") : "Заказ для бизнеса"}>Обсудить объём работ</Action></div>
+          <div data-layer-id="business-copy"><h2 id="b2b-title">{profile?.businessTitle ?? "Мягкая мебель для бизнеса"}</h2><p>{profile?.businessCopy ?? "Восстановление мебели ресторанов, гостиниц и офисов. Для предварительного расчёта укажите количество изделий и пришлите фотографии."}</p><Action intent={profile ? (profile.business ? "Заказ для организации" : "Консультация") : "Заказ для бизнеса"}>Обсудить объём работ</Action></div>
         </div>
       </Scene>
       <Scene id="process" style="process section">
         <h2 id="process-title" data-layer-id="heading">Как проходит работа</h2>
-        <ol className="steps" data-layer-id="steps" data-scrub="steps">{steps.map(([title, detail], index) => <li key={title} data-scrub="step-line" data-scrub-index={index}><span className="step-number" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span><h3>{title}</h3><p>{detail}</p></li>)}</ol>
+        <ol className="steps" data-layer-id="steps">{steps.map(([title, detail], index) => <li key={title}><span className="step-number" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span><h3>{title}</h3><p>{detail}</p></li>)}</ol>
         <Action intent={profile ? (profile.intents.includes("Выезд специалиста") ? "Выезд специалиста" : "Консультация") : "Осмотр мастером"} variant="inline">{profile && !profile.intents.includes("Выезд специалиста") ? "Уточнить порядок работы" : "Запросить осмотр"}</Action>
       </Scene>
       <Scene id="reviews" style="dark reviews section">
@@ -287,16 +289,16 @@ export function UpholsterySite({ profile }: { profile?: ClientProfile }) {
         </Scene>
         <Scene id="faq" style="faq section">
           <h2 id="faq-title" data-layer-id="heading">Частые вопросы</h2>
-          <div className="faq-list" data-layer-id="questions" data-scrub="line">{questions.map(([question, answer]) => <details key={question}><summary>{question}<span className="plus" aria-hidden="true" /></summary><p>{answer}</p></details>)}</div>
+          <div className="faq-list" data-layer-id="questions">{questions.map(([question, answer]) => <details key={question}><summary>{question}<span className="plus" aria-hidden="true" /></summary><div className="details-body"><p>{answer}</p></div></details>)}</div>
         </Scene>
       </div>
       <Scene id="request" style="dark request section">
         <div className="request-layout">
-          <div className="request-copy" data-layer-id="heading" data-scrub="counter-down"><h2 id="request-title">Покажите<br /> вашу мебель.</h2><p>{profile && actionIntent !== "Оценка по фото" ? "Опишите задачу и добавьте фотографии при необходимости." : "Общий вид и крупные планы повреждений помогут оценить объём работ и стоимость."}</p>{profile && <p className="client-address">{profile.contact.address}</p>}</div>
+          <div className="request-copy" data-layer-id="heading"><h2 id="request-title">Покажите<br /> вашу мебель.</h2><p>{profile && actionIntent !== "Оценка по фото" ? "Опишите задачу и добавьте фотографии при необходимости." : "Общий вид и крупные планы повреждений помогут оценить объём работ и стоимость."}</p>{profile && <p className="client-address">{profile.contact.address}</p>}</div>
           <RequestForm profile={profile ? { name, contact: profile.contact, intents: profile.intents, items: profile.formItems } : referenceRequest} />
         </div>
       </Scene>
     </main>
-    <footer className="dark footer" data-client-site={clientMark}><div className="wrap footer-inner"><a href="#top" className="footer-name">{profile?.logo && <span className="client-logo" aria-hidden="true"><Picture name={profile.logo} /></span>}{name}</a><p>{profile ? "Демонстрация сайта" : "Демонстрационный сайт вымышленной мастерской"}</p><a href="#top">Наверх <span aria-hidden="true">↑</span></a></div></footer>
+    <footer className="dark footer" data-client-site={clientMark}><div className="wrap footer-inner"><a href="#top" className="footer-name">{profile?.logo && <span className="client-logo" aria-hidden="true"><Picture name={profile.logo} /></span>}{name}</a><p>{profile ? "Демонстрация сайта" : "Демонстрационный сайт вымышленной мастерской"}</p><a href="#top">Наверх <span aria-hidden="true"><ArrowGlyph up /></span></a></div></footer>
   </>;
 }

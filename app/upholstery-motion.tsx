@@ -1,234 +1,138 @@
 "use client";
 
+import gsap from "gsap";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { startupEvent } from "./startup";
 
-const dissolve = "cubic-bezier(.42, 0, .35, 1)";
-const upholsteryVariants = ["olive", "terracotta"];
+const samples = ["olive", "terracotta"];
+const names = ["Букле", "Оливковая шенилловая ткань", "Терракотовый велюр"];
+const nextSample = "Переключить образец обивки";
 
 export function UpholsteryMotion({ chairSizes, swatchSizes }: { chairSizes: string; swatchSizes: string }) {
   const anchor = useRef<HTMLSpanElement>(null);
-  const animations = useRef<Animation[]>([]);
-  const advanceSwatch = useRef<() => void>(() => {});
   const [targets, setTargets] = useState<{ chair: HTMLElement; swatch: HTMLElement }>();
-
   useEffect(() => {
     const hero = anchor.current?.closest(".hero-set");
-    if (!hero) return;
-    const chair = hero.querySelector<HTMLElement>(".hero-chair");
-    const swatch = hero.querySelector<HTMLElement>(".swatch-photo");
-    if (!chair || !swatch) return;
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
-    let visible = false;
-    let attached = false;
-
+    const chair = hero?.querySelector<HTMLElement>(".hero-chair");
+    const swatch = hero?.querySelector<HTMLElement>(".swatch-photo");
+    if (!hero || !chair || !swatch) return;
     function attach() {
-      if (attached || !visible || document.hidden || reduced.matches || document.documentElement.dataset.startup === "loading") {
-        return;
-      }
-      if (chair?.dataset.resourceFallback || swatch?.dataset.resourceFallback) return;
-      attached = true;
+      if (document.hidden || document.documentElement.dataset.startup === "loading") return;
+      if (chair!.dataset.resourceFallback || swatch!.dataset.resourceFallback) return;
       setTargets({ chair: chair!, swatch: swatch! });
       observer.disconnect();
+      document.removeEventListener(startupEvent, attachIfVisible);
+      document.removeEventListener("visibilitychange", attachIfVisible);
     }
-
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        visible = entry.isIntersecting;
-        attach();
-      },
-      { threshold: 0.12 },
-    );
-    observer.observe(hero);
-    document.addEventListener(startupEvent, attach);
-    document.addEventListener("visibilitychange", attach);
-    reduced.addEventListener("change", attach);
-    return () => {
-      observer.disconnect();
-      document.removeEventListener(startupEvent, attach);
-      document.removeEventListener("visibilitychange", attach);
-      reduced.removeEventListener("change", attach);
-    };
-  }, []);
-
-  useEffect(() => {
-    const hero = targets?.chair.closest(".hero-set") as HTMLElement | null;
-    if (!hero || !targets) return;
-
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const mobile = window.matchMedia("(max-width: 700px)");
-    const layers = [...hero.querySelectorAll<HTMLElement>("[data-upholstery]")];
-    const swatchEl = targets.swatch;
     let visible = false;
-    let revision = 0;
-    let initializing = false;
-    let timing = { hold: 2800, fade: 650, beat: 3450, duration: 10350 };
-
-    function sync() {
-      const play = visible && !document.hidden && !reduced.matches;
-      const now = document.timeline.currentTime;
-      for (const animation of animations.current) {
-        if (play && animation.playState === "paused") {
-          const elapsed = animation.currentTime;
-          animation.play();
-          if (typeof now === "number" && typeof elapsed === "number") animation.startTime = now - elapsed;
-        } else if (!play && animation.playState === "running") {
-          animation.pause();
-        }
-      }
-    }
-
-    function stepNextFabric() {
-      if (!animations.current.length || reduced.matches) return;
-      const { hold, beat, duration } = timing;
-      const raw = animations.current[0]?.currentTime;
-      const elapsed = (typeof raw === "number" ? raw : 0) % duration;
-      let targetMs = 0;
-      if (elapsed < beat * 0.75) {
-        targetMs = hold;
-      } else if (elapsed < beat * 1.75) {
-        targetMs = beat + hold;
-      } else {
-        targetMs = beat * 2 + hold;
-      }
-      for (const animation of animations.current) {
-        animation.currentTime = targetMs;
-      }
-      sync();
-    }
-
-    async function prepare() {
-      if (!visible || document.hidden || reduced.matches || initializing || animations.current.length) return;
-      initializing = true;
-      const attempt = ++revision;
-      const images = [...hero!.querySelectorAll<HTMLImageElement>(".hero-chair img, .swatch-photo img")];
-      hero!.setAttribute("data-upholstery-state", "loading");
-      try {
-        await Promise.all(images.map(image => image.decode()));
-        if (attempt !== revision) return;
-        const hold = mobile.matches ? 3800 : 2800;
-        const fade = mobile.matches ? 550 : 650;
-        const beat = hold + fade;
-        const duration = beat * 3;
-        timing = { hold, fade, beat, duration };
-        const step = (ms: number, opacity: number, easing = "linear") => ({ offset: ms / duration, opacity, easing });
-        const oliveOutStart = beat + hold + fade * 0.15;
-        const oliveOutEnd = beat * 2;
-        const olive = [
-          step(0, 0),
-          step(hold, 0, dissolve),
-          step(beat, 1),
-          step(oliveOutStart, 1, dissolve),
-          step(oliveOutEnd, 0),
-          step(duration, 0),
-        ];
-        const terracotta = [
-          step(0, 0),
-          step(beat + hold, 0, dissolve),
-          step(beat * 2, 1),
-          step(2 * beat + hold, 1, dissolve),
-          step(duration, 0),
-        ];
-
-        animations.current = layers.map(layer => {
-          const animation = layer.animate(layer.dataset.upholstery === "olive" ? olive : terracotta, { duration, iterations: Infinity });
-          animation.pause();
-          animation.currentTime = 0;
-          return animation;
-        });
-        hero!.setAttribute("data-upholstery-state", "decoded_or_ready");
-        swatchEl.setAttribute("role", "button");
-        swatchEl.setAttribute("tabindex", "0");
-        swatchEl.setAttribute("aria-label", "Переключить образец обивки");
-        swatchEl.dataset.interactive = "true";
-        sync();
-      } catch {
-        if (attempt === revision) hero!.setAttribute("data-upholstery-state", "fallback_ready");
-      } finally {
-        if (attempt === revision) initializing = false;
-      }
-    }
-
-    function onSwatchKey(event: KeyboardEvent) {
-      if (event.key === "Enter" || event.key === " ") {
-        event.preventDefault();
-        stepNextFabric();
-      }
-    }
-
-    function reset() {
-      revision++;
-      initializing = false;
-      animations.current.forEach(animation => animation.cancel());
-      animations.current = [];
-      hero!.removeAttribute("data-upholstery-state");
-      swatchEl.removeAttribute("role");
-      swatchEl.removeAttribute("tabindex");
-      swatchEl.removeAttribute("aria-label");
-      delete swatchEl.dataset.interactive;
-    }
-
-    function refresh() {
-      reset();
-      void prepare();
-    }
-
-    function update() {
-      sync();
-      void prepare();
-    }
-
-    swatchEl.addEventListener("click", stepNextFabric);
-    swatchEl.addEventListener("keydown", onSwatchKey);
-
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        visible = entry.isIntersecting;
-        update();
-      },
-      { threshold: 0.12 },
-    );
+    function attachIfVisible() { if (visible) attach(); }
+    const observer = new IntersectionObserver(([entry]) => { visible = entry.intersectionRatio >= .22; attachIfVisible(); }, { threshold: .22 });
     observer.observe(hero);
-    document.addEventListener("visibilitychange", update);
-    reduced.addEventListener("change", refresh);
-    mobile.addEventListener("change", refresh);
-    advanceSwatch.current = stepNextFabric;
-
+    document.addEventListener(startupEvent, attachIfVisible);
+    document.addEventListener("visibilitychange", attachIfVisible);
+    return () => { observer.disconnect(); document.removeEventListener(startupEvent, attachIfVisible); document.removeEventListener("visibilitychange", attachIfVisible); };
+  }, []);
+  useEffect(() => {
+    const hero = targets?.chair.closest<HTMLElement>(".hero-set");
+    if (!hero || !targets) return;
+    const { chair, swatch } = targets;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const all = [...hero.querySelectorAll<HTMLElement>("[data-upholstery]")];
+    const pairs = samples.map(sample => all.filter(layer => layer.dataset.upholstery === sample));
+    let active = true;
+    let visible = false;
+    let decoded = false;
+    let introduced = false;
+    let sampleIndex = 0;
+    let sequence: gsap.core.Timeline | undefined;
+    let change: gsap.core.Timeline | undefined;
+    let deadline: number | undefined;
+    function mark(index: number) {
+      sampleIndex = index; hero!.dataset.upholsterySample = String(index);
+      swatch.setAttribute("aria-label", `${nextSample}. Сейчас: ${names[index]}`);
+    }
+    function endPreview(settle: boolean) {
+      sequence?.kill(); sequence = undefined; window.clearTimeout(deadline);
+      if (settle) { change?.kill(); gsap.set(all, { opacity: 0, zIndex: 0 }); mark(0); }
+    }
+    function wear(next: number, immediate = false) {
+      const outgoing = pairs[sampleIndex - 1] ?? [];
+      const incoming = pairs[next - 1] ?? [];
+      const others = all.filter(layer => !outgoing.includes(layer) && !incoming.includes(layer));
+      change?.kill(); mark(next);
+      if (immediate) {
+        gsap.set(all, { opacity: 0, zIndex: 0 });
+        if (incoming.length) gsap.set(incoming, { opacity: 1, zIndex: 1 });
+        return;
+      }
+      // Do not leak a third (cream) sample through between olive and velvet.
+      change = gsap.timeline();
+      if (incoming.length) {
+        change.set(incoming, { zIndex: 2 }, 0);
+        if (outgoing.length) change.set(outgoing, { zIndex: 1 }, 0);
+        if (others.length) change.to(others, { opacity: 0, duration: .31, ease: "sine.inOut" }, 0);
+        change.to(incoming, { opacity: 1, duration: .48, ease: "sine.inOut" }, .02);
+        if (outgoing.length) change.set(outgoing, { opacity: 0, zIndex: 0 }, .50);
+      } else change.to(all, { opacity: 0, duration: .48, ease: "sine.inOut" });
+    }
+    function advance() {
+      if (!decoded) return;
+      introduced = true; endPreview(false);
+      wear((sampleIndex + 1) % names.length, reduced.matches);
+    }
+    function keyboard(event: KeyboardEvent) {
+      if (event.key !== "Enter" && event.key !== " ") return;
+      event.preventDefault(); if (!event.repeat) advance();
+    }
+    function focus() {
+      if (!sequence) return;
+      introduced = true; endPreview(false); wear(sampleIndex, true);
+    }
+    function autoplay() {
+      if (introduced || !decoded || !visible || document.hidden || swatch.matches(":focus") || reduced.matches) return;
+      introduced = true;
+      // Finite product presentation with a wall-clock cap on busy devices.
+      sequence = gsap.timeline({ onComplete: () => endPreview(false) });
+      sequence.addLabel("boucle", 0).call(() => wear(1), [], 1.12)
+        .addLabel("chenille", 1.65).call(() => wear(2), [], 2.45)
+        .addLabel("velvet", 2.98).call(() => wear(0), [], 3.78)
+        .addLabel("rest", 4.31).call(() => {}, [], "rest");
+      deadline = window.setTimeout(() => endPreview(true), 4530);
+    }
+    function visibility() { if (sequence && (!visible || document.hidden)) endPreview(true); autoplay(); }
+    function preference() { if (sequence) endPreview(true); else if (decoded) wear(sampleIndex, true); autoplay(); }
+    const observer = new IntersectionObserver(([entry]) => { visible = entry.intersectionRatio >= .22; visibility(); }, { threshold: .22 });
+    observer.observe(hero);
+    swatch.addEventListener("click", advance); swatch.addEventListener("keydown", keyboard); swatch.addEventListener("focus", focus);
+    reduced.addEventListener("change", preference); document.addEventListener("visibilitychange", visibility);
+    hero.dataset.upholsteryState = "loading";
+    const images = [...chair.querySelectorAll("img"), ...swatch.querySelectorAll("img")];
+    void Promise.all(images.map(image => image.decode())).then(() => {
+      if (!active) return;
+      decoded = true; hero.dataset.upholsteryState = "decoded_or_ready";
+      swatch.setAttribute("role", "button"); swatch.tabIndex = 0; swatch.dataset.interactive = "true";
+      mark(0); autoplay();
+    }, () => { if (active) hero.dataset.upholsteryState = "fallback_ready"; });
     return () => {
-      observer.disconnect();
-      swatchEl.removeEventListener("click", stepNextFabric);
-      swatchEl.removeEventListener("keydown", onSwatchKey);
-      document.removeEventListener("visibilitychange", update);
-      reduced.removeEventListener("change", refresh);
-      mobile.removeEventListener("change", refresh);
-      reset();
+      active = false; endPreview(false); change?.kill(); observer.disconnect();
+      document.removeEventListener("visibilitychange", visibility); reduced.removeEventListener("change", preference);
+      swatch.removeEventListener("click", advance); swatch.removeEventListener("keydown", keyboard); swatch.removeEventListener("focus", focus);
+      swatch.removeAttribute("role"); swatch.removeAttribute("tabindex"); swatch.removeAttribute("aria-label");
+      delete swatch.dataset.interactive; delete hero.dataset.upholsteryState; delete hero.dataset.upholsterySample;
+      gsap.set(all, { clearProps: "opacity,zIndex" });
     };
   }, [targets]);
-
-  return (
-    <>
-      <span ref={anchor} hidden aria-hidden="true" />
-      {targets &&
-        ([targets.chair, targets.swatch] as const).map((target, index) =>
-          createPortal(
-            upholsteryVariants.map(fabric => (
-              <div key={fabric} className="upholstery-layer" data-upholstery={fabric} aria-hidden="true">
-                <Image
-                  src={`/media/${index === 0 ? `hero-${fabric}` : `${fabric}-macro`}.webp`}
-                  alt=""
-                  fill
-                  sizes={index === 0 ? chairSizes : swatchSizes}
-                  loading="eager"
-                  fetchPriority="low"
-                />
-              </div>
-            )),
-            target,
-            index === 0 ? "chair" : "swatch",
-          ),
-        )}
-    </>
-  );
+  return <>
+    <span ref={anchor} hidden aria-hidden="true" />
+    {targets && ([targets.chair, targets.swatch] as const).map((target, index) =>
+      createPortal(samples.map(fabric => (
+        <div key={fabric} className="upholstery-layer" data-upholstery={fabric} aria-hidden="true">
+          <Image src={`/media/${index === 0 ? `hero-${fabric}` : `${fabric}-macro`}.webp`}
+            alt="" fill sizes={index === 0 ? chairSizes : swatchSizes} loading="eager" fetchPriority="low" />
+        </div>
+      )), target, index === 0 ? "chair" : "swatch"),
+    )}
+  </>;
 }

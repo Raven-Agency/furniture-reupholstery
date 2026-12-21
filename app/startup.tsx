@@ -64,12 +64,9 @@ export function Startup({ name, client, surface }: { name: string; client: boole
     let revision = 0;
     const pending = () => active && root.dataset.startup === "loading";
     const resources = [...document.querySelectorAll<HTMLElement>("[data-startup-image]")];
-    const heroImageSet = new Set(
-      resources.map(resource => resource.querySelector("img")).filter((img): img is HTMLImageElement => Boolean(img)),
-    );
-    const pageImages = [...document.querySelectorAll<HTMLImageElement>("img")];
-    const extraImages = client ? [] : pageImages.filter(image => !heroImageSet.has(image));
-    const totalUnits = Math.max(1, resources.length + extraImages.length + 1);
+    // Only the visible first composition blocks readiness. Below-fold images
+    // use native loading and their already reserved layout geometry.
+    const totalUnits = resources.length + 1;
     let completedUnits = 0;
     const markStep = () => {
       if (!active) return;
@@ -117,16 +114,6 @@ export function Startup({ name, client, surface }: { name: string; client: boole
       }
     });
 
-    const extraControllers = extraImages.map(async image => {
-      try {
-        await confirm(image, 4700);
-      } catch {
-        // Non-hero images fail open without blocking startup reveal.
-      } finally {
-        markStep();
-      }
-    });
-
     const fonts = async () => {
       const families = getComputedStyle(root);
       const face = (property: string) => families.getPropertyValue(property).trim().split(",")[0];
@@ -155,7 +142,7 @@ export function Startup({ name, client, surface }: { name: string; client: boole
     }
 
     async function release() {
-      await Promise.all([...controllers, ...extraControllers, fonts()]);
+      await Promise.all([...controllers, fonts()]);
       while (pending()) {
         const version = revision;
         const images = resources

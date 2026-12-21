@@ -1,0 +1,16 @@
+{
+  "name": "Вторая форма",
+  "scope": {"reference":"/","clientRoute":"/clients/[clientKey]","clientCount":39,"registry":"app/client-registry.ts"},
+  "source": {"layout":"app/site-page.tsx","clientData":"clients/*/profile.json","styles":["app/style.css","app/client-site.css"],"copyAndControls":"app/request.tsx"},
+  "engine": {"gsap":"3.15.1","registeredPlugins":["ScrollTrigger"],"oldDriversReplaced":["per-scroll page measurement","custom chapter progress","looped WAAPI sample overlay","WAAPI expansion","hero CSS keyframes"],"nativeOrCssOwners":["sticky masthead and chapter geometry","native dialog and simple CSS transitions","native menu semantics and anchors outside chapter holds"]},
+  "scenes": [
+    {"id":"hero","source":["app/motion-director.tsx","app/scene-motion.ts","app/upholstery-motion.tsx"],"targets":["artistic lettering","chair and both shadows","macro sample"],"driver":"GSAP timed introduction, finite synchronized palette pass, explicit sample selection and damped fine-pointer layers","lifecycle":"visible decoded matched artwork; stop offscreen and hidden; no repeat; 4.53s wall-clock cap; reduced manual instant","dependency":"Separate 360-degree clips not present; existing registered material stills only"},
+    {"id":"studio-chapters","sections":["work","services","prices"],"source":"app/scene-motion.ts","targets":["comparison outline and hatching","service-photo surfaces","rate rules and two occlusion leaves"],"driver":"one ScrollTrigger drives reversible GSAP playhead; native CSS sticky owns stationary geometry","geometry":"actual available viewport minus masthead; each measured panel including copy/disclosures must fit; holds and anchors depend on panel heights and record counts","lifecycle":"recompute on dimensions/fonts; current device and keyboard govern eligibility; on disable revert stage height, styles, inert and focus obstacles; restore assembled hash or reading chapter"},
+    {"id":"materials-and-following","source":"app/motion-director.tsx","driver":"local ScrollTriggers for photo insets, three grounded restaurant silhouettes and their shadows, benefit and process rules; stable copy"},
+    {"id":"hover","source":"app/motion-director.tsx","targets":["work photos","catalogue cards","material photos including opened details"],"driver":"bounded GSAP image-only motion; no simulated touch hover"},
+    {"id":"faq-and-expanders","source":["app/motion-director.tsx","app/site-page.tsx"],"targets":["faq-list","client-catalogue","extra-samples"],"driver":"native details with GSAP intrinsic-height transition","lifecycle":"measure current/actual target heights; interrupt to latest state; clear on settle; native at reduced motion"},
+    {"id":"readiness","source":["app/startup.tsx","app/site-page.tsx"],"driver":"branded veil with critical hero decodes and fonts, local fallback; lazy below fold; bypass for existing direct section hash"}
+  ],
+  "preserved":["39 original route keys and business profile bindings","sources, image artwork, disclosures and order","local request drafting and links, no sending/payment added"],
+  "verification":{"baseline":"17de9de0a2240a306715afc5be03a9da9250835d","entry":"npm ci; npm run build; production server","evidence":"Private Motion QA and route ledger; independent native reviewer unavailable; separate critical pass only"}
+}

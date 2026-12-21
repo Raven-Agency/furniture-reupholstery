@@ -12,5 +12,6 @@
     {"id":"readiness","source":["app/startup.tsx","app/site-page.tsx"],"driver":"branded veil with critical hero decodes and fonts, local fallback; lazy below fold; bypass for existing direct section hash"}
   ],
   "preserved":["39 original route keys and business profile bindings","sources, image artwork, disclosures and order","local request drafting and links, no sending/payment added"],
+  "performanceDelivery":{"clientHtml":"Build-time prerender of the 39 approved public profile keys; the existing runtime matcher and not-found guard remain available","cachePolicy":"Client HTML and RSC remain private and no-store outward; Next may reuse the build artifact inside the existing standalone server","invalidations":"Update or add the profile and rebuild the deployment; do not retain mutable client paths in a shared CDN cache","visualAssets":"Original paths, source bytes, responsive derivatives, colors, alpha, typography and all GSAP/ScrollTrigger choreography unchanged"},
   "verification":{"baseline":"17de9de0a2240a306715afc5be03a9da9250835d","entry":"npm ci; npm run build; production server","evidence":"Private Motion QA and route ledger; independent native reviewer unavailable; separate critical pass only"}
 }

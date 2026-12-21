@@ -5,7 +5,13 @@ import { UpholsterySite } from "../../site-page";
 
 type Props = { params: Promise<{ clientKey: string }> };
 
-export const dynamic = "force-dynamic";
+// These pages have no request-time inputs: approved public profiles are
+// imported from the deployment and the request form handles URL state in
+// the browser. Emit HTML/RSC for each canonical key during the same build.
+// Keep runtime matching for alternate encodings and the existing 404 path.
+export function generateStaticParams() {
+  return [...clientProfiles.keys()].map(clientKey => ({ clientKey }));
+}
 
 // Production routing can hand App Router the percent-encoded segment. Match
 // the exact canonical spelling in addition to the decoded registry key.

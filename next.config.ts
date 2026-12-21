@@ -12,6 +12,14 @@ const config: NextConfig = {
     "127.0.0.1",
   ],
   images: { qualities: [68, 75] },
+  async headers() {
+    return [{
+      source: "/clients/:clientKey",
+      // Reusing the build artifact inside Next must not turn a client
+      // HTML/RSC response into a publicly retained CDN representation.
+      headers: [{ key: "Cache-Control", value: "private, no-cache, no-store, max-age=0, must-revalidate" }],
+    }];
+  },
 };
 
 export default config;

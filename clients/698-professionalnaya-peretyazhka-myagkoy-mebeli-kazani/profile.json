@@ -1,0 +1,214 @@
+{
+  "key": "698-professionalnaya-peretyazhka-myagkoy-mebeli-kazani",
+  "id": "698",
+  "name": "Профессиональная Перетяжка Мягкой Мебели Казани",
+  "wordmark": "Профессиональная Перетяжка Мягкой Мебели Казани",
+  "title": "Перетяжка мягкой мебели и ремонт каркасов в Казани",
+  "logo": null,
+  "background": "#F4EBE2",
+  "project": {
+    "title": "Кресло с деревянными подлокотниками",
+    "heading": "Иллюстрация",
+    "detail": "Пример, не работа компании.",
+    "before": "case-before",
+    "after": "case-after",
+    "captions": [
+      "До",
+      "После"
+    ],
+    "comparison": true,
+    "illustrative": true
+  },
+  "serviceList": "Перетяжка диванов, кресел и стульев, кушеток, кухонных уголков, кроватей и банкеток. Ремонт каркасов и сломанных элементов, замена механизмов «миксотойл», «седафлекс», «спартак», поролона, ППУ, синтепона и пуха.",
+  "cards": [
+    {
+      "id": "698-service-1",
+      "title": "Диваны",
+      "image": "sofa",
+      "item": "Диван",
+      "detail": "Диван.",
+      "fixture": false
+    },
+    {
+      "id": "698-service-2",
+      "title": "Кресла",
+      "image": "armchair",
+      "item": "Кресло",
+      "detail": "Кресло.",
+      "fixture": false
+    },
+    {
+      "id": "698-service-3",
+      "title": "Стулья",
+      "image": "chair",
+      "item": "Стул",
+      "detail": "Стул.",
+      "fixture": false
+    }
+  ],
+  "expanded": true,
+  "prices": [
+    {
+      "id": "698-price-1",
+      "title": "Перетяжка стула",
+      "amount": "1 500–4 000 ₽",
+      "item": "",
+      "fixture": true
+    },
+    {
+      "id": "698-price-2",
+      "title": "Перетяжка кресла",
+      "amount": "5 000–15 000 ₽",
+      "item": "",
+      "fixture": true
+    },
+    {
+      "id": "698-price-3",
+      "title": "Перетяжка прямого дивана",
+      "amount": "12 000–35 000 ₽",
+      "item": "",
+      "fixture": true
+    },
+    {
+      "id": "698-price-4",
+      "title": "Перетяжка углового дивана",
+      "amount": "20 000–60 000 ₽",
+      "item": "",
+      "fixture": true
+    },
+    {
+      "id": "698-price-5",
+      "title": "Сложная реставрация",
+      "amount": "от 30 000 ₽",
+      "item": "",
+      "fixture": true
+    }
+  ],
+  "priceNote": "Для оценки укажите размеры, состояние мебели и объём работ. Подтвердите стоимость до заказа.",
+  "priceTitle": "Сколько стоит перетяжка",
+  "materials": [
+    {
+      "id": "698-flock",
+      "title": "Флок",
+      "detail": "Мелкий ровный ворс образует матовую бархатистую поверхность.",
+      "image": "/client-media/698-professionalnaya-peretyazhka-myagkoy-mebeli-kazani/flock.webp",
+      "fixture": true
+    },
+    {
+      "id": "698-velour",
+      "title": "Велюр",
+      "detail": "Направление короткого ворса меняет оттенок на свету и в тени.",
+      "image": "/client-media/698-professionalnaya-peretyazhka-myagkoy-mebeli-kazani/velour.webp",
+      "fixture": true
+    },
+    {
+      "id": "698-matting",
+      "title": "Рогожка",
+      "detail": "Выразительное переплетение заметно даже на небольшом участке.",
+      "image": "/client-media/698-professionalnaya-peretyazhka-myagkoy-mebeli-kazani/matting.webp",
+      "fixture": true
+    },
+    {
+      "id": "698-chenille",
+      "title": "Шенилл",
+      "detail": "Пушистые нити создают мягкий объём и рельеф.",
+      "image": "/client-media/698-professionalnaya-peretyazhka-myagkoy-mebeli-kazani/chenille.webp",
+      "fixture": true
+    },
+    {
+      "id": "698-suede",
+      "title": "Замша",
+      "detail": "Матовый ворс даёт мягкие переходы тона. Уточните состав покрытия.",
+      "image": "/client-media/698-professionalnaya-peretyazhka-myagkoy-mebeli-kazani/suede.webp",
+      "fixture": true
+    },
+    {
+      "id": "698-cord",
+      "title": "Микровельвет",
+      "detail": "Мелкие продольные рубчики. Название материала уточните при подборе.",
+      "image": "/client-media/698-professionalnaya-peretyazhka-myagkoy-mebeli-kazani/cord.webp",
+      "fixture": true
+    },
+    {
+      "id": "698-eco",
+      "title": "Экокожа",
+      "detail": "Сравните рисунок поверхности и требования к уходу за покрытием.",
+      "image": "eco",
+      "fixture": true
+    },
+    {
+      "id": "698-leatherette",
+      "title": "Кожзаменитель",
+      "detail": "Оцените рельеф, эластичность и блеск поверхности на сгибе.",
+      "image": "/client-media/698-professionalnaya-peretyazhka-myagkoy-mebeli-kazani/leatherette.webp",
+      "fixture": true
+    }
+  ],
+  "businessTitle": "Несколько изделий?",
+  "businessCopy": "Укажите количество и размеры. Возможность заказа для организации уточните отдельно.",
+  "business": false,
+  "conditions": "Уточните применимые условия и срок до оформления заказа.",
+  "warranty": null,
+  "questions": [
+    [
+      "Какие работы можно обсудить?",
+      "Перетяжка диванов, кресел и стульев, кушеток, кухонных уголков, кроватей и банкеток. Ремонт каркасов и сломанных элементов, замена механизмов «миксотойл», «седафлекс», «спартак», поролона, ППУ, синтепона и пуха."
+    ],
+    [
+      "Как узнать стоимость?",
+      "Для оценки укажите размеры, состояние мебели и объём работ. Подтвердите стоимость до заказа."
+    ],
+    [
+      "Что сфотографировать?",
+      "Снимите мебель целиком, затем покажите изношенные детали крупным планом."
+    ],
+    [
+      "Какие условия уточнить?",
+      "Для предварительной оценки приложите фотографию. Уточните условия консультации с образцами."
+    ],
+    [
+      "Сколько времени займёт работа?",
+      "Согласуйте срок до начала работ с учётом состояния изделия и выбранных материалов."
+    ]
+  ],
+  "reviews": [
+    {
+      "id": "698-sample",
+      "quote": "Приложил к описанию размеры кушетки и фото изношенного угла.",
+      "fixture": true
+    }
+  ],
+  "contact": {
+    "address": "Казань, ул. Жуковка, 2, корпус 1",
+    "methods": [
+      {
+        "label": "+7 (937) 006-12-33",
+        "href": "tel:+79370061233"
+      },
+      {
+        "label": "ВК",
+        "href": "https://vk.ru/pp_mm"
+      }
+    ]
+  },
+  "primaryIntent": "Оценка по фото",
+  "intents": [
+    "Оценка по фото",
+    "Консультация",
+    "Подбор обивки",
+    "Выезд специалиста"
+  ],
+  "formItems": [
+    "Диван",
+    "Кресло",
+    "Стул",
+    "Кушетка",
+    "Кухонный уголок",
+    "Кровать",
+    "Банкетка",
+    "Каркас",
+    "Механизм",
+    "Наполнитель",
+    "Другое"
+  ]
+}

@@ -169,3 +169,39 @@ main[data-client-site] .hero-copy p { text-wrap: pretty; }
   main[data-client-site] .hero-copy[data-client-quote] { min-inline-size: 11.5rem; }
   main[data-client-site] .hero-copy[data-client-quote] p { max-inline-size: 26cqw; }
 }
+
+/* Obivka.vip: official catalogue's teal/navy and copper family. The neutral
+   illustrated upholstery and original geometry remain exactly the reference. */
+:root:has(main[data-client-site="687"]) {
+  --cream: #e8f0f1; --warm: #dce8e9; --ink: #122831; --black: #10232c;
+  --white: #fefefe; --olive: #286979; --line: #b7cacc;
+}
+:root:has(main[data-client-site="687"]) .masthead[data-tone="dark"] {
+  background: #19333e; color: #e8f0f1; border-bottom-color: #37515a;
+}
+:root:has(main[data-client-site="687"]) .hero-floor {
+  background: radial-gradient(ellipse at 58% 90%, #d2e0e1 0%, var(--cream) 67%);
+}
+:root:has(main[data-client-site="687"]) .hatching {
+  background: repeating-linear-gradient(111deg, transparent 0 11px, #b9783f 11px 13px, transparent 13px 15px);
+}
+:root:has(main[data-client-site="687"]) .business-photo {
+  background: radial-gradient(ellipse at 29% 56%, #f0f5f4, #dce7e7 66%, #bdcfd1);
+}
+:root:has(main[data-client-site="687"]) :focus-visible { outline-color: #c17a31; }
+:root:has(main[data-client-site="687"]) .action:not(.inline):not(.light):hover { background: #285768; }
+:root:has(main[data-client-site="687"]) .action.light:hover { background: #dae9e9; }
+:root:has(main[data-client-site="687"]) .section-lead p,
+:root:has(main[data-client-site="687"]) .request-copy p,
+:root:has(main[data-client-site="687"]) .footer p { color: #e1eaec; }
+:root:has(main[data-client-site="687"]) :is(.services .wrap,.repairs,.footer-inner) { border-color: #435d65; }
+@media (max-width: 700px) {
+  :root:has(main[data-client-site="687"]) .hatching {
+    background: repeating-linear-gradient(111deg, transparent 0 6px, #b9783f 6px 7px, transparent 7px 8px);
+  }
+}
+
+[data-client-site] .hero-demo-note {
+  display: block; margin-top: .55rem;
+  font-size: clamp(.72rem,.8vw,.9rem); font-weight: 500; line-height: 1.22;
+}

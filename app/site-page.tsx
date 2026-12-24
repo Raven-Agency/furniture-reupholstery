@@ -109,6 +109,7 @@ export function UpholsterySite({ profile }: { profile?: ClientProfile }) {
   } as CSSProperties : undefined;
   const reviewNote = "Отзывы клиентов готовятся к публикации.";
   const clientMark = profile?.id;
+  const isNewDemo = profile && /^(653|658|687)-/.test(profile.key);
   const emblem = profile && ["647", "656", "672"].includes(profile.id);
 
   return <>
@@ -153,6 +154,7 @@ export function UpholsterySite({ profile }: { profile?: ClientProfile }) {
           <div className="hero-copy" data-layer-id="lead" data-client-quote={profile?.primaryIntent === "Уточнение стоимости" ? "" : undefined}>
             <p>{profile ? profile.title + "." : <>Перетяжка, ремонт<br className="hero-break" /> и реставрация<br className="hero-break" /> мягкой мебели.</>}</p>
             <Action intent={actionIntent}>{requestLabel}</Action>
+            {isNewDemo && <small className="hero-demo-note">Кресло и образцы тканей — иллюстрации.</small>}
           </div>
           <aside className="swatch" data-object-id="material-inset">
             <div className="swatch-photo" data-layer-id="macro" data-startup-image="/media/boucle-macro.webp">
@@ -279,7 +281,7 @@ export function UpholsterySite({ profile }: { profile?: ClientProfile }) {
           {profile ? <div className="review-grid" data-layer-id="quotes">{profile.reviews.map(r =>
             <figure key={r.id} data-record={r.id} data-sample={r.fixture || undefined}>
               <blockquote>{r.quote}{r.fixture ? " *" : ""}</blockquote>
-              <figcaption>{r.fixture ? "* Вымышленный пример, не отзыв о компании." : profile.id === "650" ? "Из отзыва о мебели на Яндекс Картах" : "Фрагмент отзыва на Яндекс Картах"}</figcaption>
+              <figcaption>{r.fixture ? "* Вымышленный пример, не отзыв о компании." : r.sourceLabel ?? (profile.id === "650" ? "Из отзыва о мебели на Яндекс Картах" : "Фрагмент отзыва на Яндекс Картах")}</figcaption>
             </figure>)}</div> : reviews.length ? <div className="review-grid" data-layer-id="quotes">{reviews.map(({ author, quote, source }) => <figure key={author}><blockquote>{quote}</blockquote><figcaption>{source ? <a href={source}>{author}</a> : author}</figcaption></figure>)}</div> : <p data-layer-id="status">{reviewNote}</p>}
         </div>
       </Scene>

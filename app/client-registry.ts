@@ -39,7 +39,16 @@ import client702 from "../clients/Перетяжка мебели Казань _
 import client703 from "../clients/ПЕРЕТЯЖКА МЯГКОЙ МЕБЕЛИ!!!-703-vk/profile.json";
 import client704 from "../clients/Перетяжка Мягкой Мебели-704-vk/profile.json";
 
+import client653 from "../clients/653-peretyazhka-ru/profile.json";
+
+import client658 from "../clients/658-nordit/profile.json";
+
+import client687 from "../clients/687-obivka-vip/profile.json";
+
 const profiles: ClientProfile[] = [
+  client687,
+  client658,
+  client653,
   client647,
   client648,
   client649,
@@ -86,13 +95,18 @@ const profiles: ClientProfile[] = [
 // The exported profile contains public display data only; private manifests
 // and source documents are deliberately outside this module graph.
 const seen = new Set<string>();
+const verifiedOfficialPages = new Map([
+  ["653", "https://peretyazhka-mebeli-kazan.ru/kontakty/"],
+  ["658", "https://norditpro.ru/kazan"],
+  ["687", "https://obivka.vip/contacts"],
+]);
 const labels = new Set(["wa.me", "t.me", "max.ru", "vk.ru", "viber.click"]);
 for (const p of profiles) {
   function check(valid: unknown, subject: string) {
     if (!valid) throw new Error(`Invalid demo ${p.id}: ${subject}`);
   }
   check(!seen.has(p.key) && !seen.has(p.id), "duplicate identity");
-  check(/^\d+$/.test(p.id) && p.key.includes(`-${p.id}-`) && !/[\\/%\x00-\x1f]/.test(p.key), "identity");
+  check(/^\d+$/.test(p.id) && (p.key.includes(`-${p.id}-`) || (p.key.startsWith(`${p.id}-`) && /^[0-9]+-[a-z0-9]+(?:-[a-z0-9]+)*$/.test(p.key))) && !/[\\/%\x00-\x1f]/.test(p.key), "identity");
   seen.add(p.key); seen.add(p.id);
   check(p.name && p.title && /^#[A-F0-9]{6}$/.test(p.background), "identity or surface");
   check(p.cards.length === 3 && p.prices.length >= 5 && p.questions.length === 5 &&
@@ -101,7 +115,7 @@ for (const p of profiles) {
   check(p.contact.methods.length && p.contact.address, "contact");
   for (const { href } of p.contact.methods) {
     const target = new URL(href);
-    check((target.protocol === "https:" && labels.has(target.hostname) && !target.username && !target.password)
+    check((target.protocol === "https:" && (labels.has(target.hostname) || verifiedOfficialPages.get(p.id) === href) && !target.username && !target.password)
       || /^tel:\+7\d{10}$/.test(href) || /^mailto:[^\s?@]+@[^\s?@]+$/.test(href), "channel");
   }
   check(!p.contact.whatsApp || (p.contact.whatsApp.startsWith("https://wa.me/") &&

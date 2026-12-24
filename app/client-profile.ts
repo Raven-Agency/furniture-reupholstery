@@ -41,7 +41,7 @@ export type ClientProfile = {
   conditions: string;
   warranty: string | null;
   questions: string[][];
-  reviews: { id: string; quote: string; fixture: boolean }[];
+  reviews: { id: string; quote: string; fixture: boolean; sourceLabel?: string }[];
   contact: ClientContact;
   primaryIntent: string;
   intents: string[];
